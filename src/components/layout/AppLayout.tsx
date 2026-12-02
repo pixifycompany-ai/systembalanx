@@ -4,7 +4,8 @@ import { Header } from './Header';
 import { MobileBottomNav } from './MobileBottomNav';
 import { PullToRefresh } from './PullToRefresh';
 import { BuscaRapida } from './BuscaRapida';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
+import { irParaTopo } from '@/lib/navegar';
 import { useTenant } from '@/contexts/TenantContext';
 import { ligarMascara } from '@/lib/ocultarValores';
 
@@ -13,6 +14,10 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
+  // Toda troca de página abre no topo (o React Router não faz isso sozinho).
+  const { pathname } = useLocation();
+  useEffect(() => { irParaTopo(); }, [pathname]);
+
   const { acessoAtivo, loading: tenantLoading, memberships, isSuperadmin } = useTenant();
   const [busca, setBusca] = useState(false);
 

@@ -12,6 +12,7 @@ import { usePendencias } from '@/hooks/usePendencias';
 import { useContadoresMenu } from '@/hooks/useContadoresMenu';
 import { alternarValores, useValoresOcultos } from '@/lib/ocultarValores';
 import { EmpresaSwitcher } from './EmpresaSwitcher';
+import { irParaTopo } from '@/lib/navegar';
 import { NovoLancamento } from './NovoLancamento';
 import { NAV_GRUPOS, NAV_TODOS, TOM_BADGE, ativo, badgeDoMenu, type NavItem } from './navItems';
 
@@ -54,7 +55,8 @@ export function MobileBottomNav({ onBusca }: MobileBottomNavProps) {
 
   const fab = fabForPath(pathname);
   const handleFab = () => { if (fab.kind === 'nav') navigate(fab.to); else setNovoOpen(true); };
-  const ir = (href: string) => { setMenuOpen(false); navigate(href); };
+  // Tocar em um item volta ao topo, mesmo quando já está nessa página.
+  const ir = (href: string) => { setMenuOpen(false); if (pathname === href) irParaTopo(); navigate(href); };
   const noMenu = !['/', '/iara'].includes(pathname) && !pathname.startsWith('/fluxo-caixa');
   const porHref = (h: string) => NAV_TODOS.find((x) => x.href === h)!;
   const badgeDe = (h: string) => badgeDoMenu(h, { pendencias: totalPendencias, cobrancasVencidas, calendarioHoje });
@@ -76,13 +78,13 @@ export function MobileBottomNav({ onBusca }: MobileBottomNavProps) {
         className="fixed left-1/2 z-50 flex w-[min(92%,390px)] -translate-x-1/2 items-center justify-between rounded-full border border-border bg-surface/90 p-1.5 shadow-[0_16px_36px_-16px_hsl(224_55%_10%/0.45)] backdrop-blur md:hidden"
         style={{ bottom: 'calc(0.9rem + env(safe-area-inset-bottom, 0px))' }}
       >
-        <BotaoBarra rot="Início" ativoAgora={ativo(pathname, BARRA[0])} onClick={() => navigate('/')}><Home className="h-[21px] w-[21px]" /></BotaoBarra>
-        <BotaoBarra rot="Caixa" ativoAgora={ativo(pathname, BARRA[1])} onClick={() => navigate('/fluxo-caixa')}><ArrowLeftRight className="h-[21px] w-[21px]" /></BotaoBarra>
+        <BotaoBarra rot="Início" ativoAgora={ativo(pathname, BARRA[0])} onClick={() => ir('/')}><Home className="h-[21px] w-[21px]" /></BotaoBarra>
+        <BotaoBarra rot="Caixa" ativoAgora={ativo(pathname, BARRA[1])} onClick={() => ir('/fluxo-caixa')}><ArrowLeftRight className="h-[21px] w-[21px]" /></BotaoBarra>
         <button type="button" onClick={handleFab} aria-label={fab.kind === 'nav' ? fab.label : 'Novo lançamento'}
           className="mx-0.5 grid h-12 w-12 shrink-0 place-items-center rounded-full bg-foreground text-background transition-transform active:scale-95">
           <Plus className="h-6 w-6" />
         </button>
-        <BotaoBarra rot="IARA" ativoAgora={ativo(pathname, '/iara')} onClick={() => navigate('/iara')}><Sparkle className="h-[21px] w-[21px]" /></BotaoBarra>
+        <BotaoBarra rot="IARA" ativoAgora={ativo(pathname, '/iara')} onClick={() => ir('/iara')}><Sparkle className="h-[21px] w-[21px]" /></BotaoBarra>
         <BotaoBarra rot="Menu" ativoAgora={noMenu} onClick={() => setMenuOpen(true)}>
           <span className="relative"><GradeIcone />{temAviso && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-danger-fg ring-2 ring-surface" />}</span>
         </BotaoBarra>
@@ -101,7 +103,7 @@ export function MobileBottomNav({ onBusca }: MobileBottomNavProps) {
             <button type="button" onClick={() => setMenuOpen(false)} aria-label="Fechar" className="grid h-10 w-10 place-items-center rounded-full bg-surface text-foreground ring-1 ring-border"><X className="h-5 w-5" /></button>
           </div>
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-10 pt-2">
-            <EmpresaSwitcher />
+            <EmpresaSwitcher onNavegar={() => setMenuOpen(false)} />
             <button type="button" onClick={() => { setMenuOpen(false); onBusca(); }} className="flex h-11 w-full items-center gap-2.5 rounded-full border border-border bg-surface px-4 text-[14px] text-foreground-muted">
               <Search className="h-4 w-4" />Buscar ou perguntar à IARA
             </button>

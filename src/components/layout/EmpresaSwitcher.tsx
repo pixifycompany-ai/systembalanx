@@ -16,7 +16,7 @@ function Avatar({ nome, idx, className }: { nome: string; idx: number; className
 }
 
 /** Empresa ativa + troca entre as empresas da conta (memberships). */
-export function EmpresaSwitcher({ compacto }: { compacto?: boolean }) {
+export function EmpresaSwitcher({ compacto, onNavegar }: { compacto?: boolean; onNavegar?: () => void }) {
   const { memberships, activeTenant, tenantDoPlano, trialDias, switchTenant } = useTenant();
   const navigate = useNavigate();
   const [aberto, setAberto] = useState(false);
@@ -67,10 +67,10 @@ export function EmpresaSwitcher({ compacto }: { compacto?: boolean }) {
             );
           })}
           <div className="my-1 h-px bg-border" />
-          <button type="button" onClick={() => { setAberto(false); navigate('/perfil'); }} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13.5px] text-foreground hover:bg-surface-2">
+          <button type="button" onClick={() => { setAberto(false); onNavegar?.(); navigate('/perfil'); }} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13.5px] text-foreground hover:bg-surface-2">
             <Settings className="h-4 w-4 text-foreground-muted" />Dados da empresa
           </button>
-          <button type="button" onClick={() => { setAberto(false); navigate('/onboarding?nova=1'); }} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13.5px] text-foreground hover:bg-surface-2">
+          <button type="button" onClick={() => { setAberto(false); onNavegar?.(); navigate('/onboarding?nova=1'); }} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13.5px] text-foreground hover:bg-surface-2">
             <Building2 className="h-4 w-4 text-foreground-muted" />Adicionar empresa
           </button>
         </div>

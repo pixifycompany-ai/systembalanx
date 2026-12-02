@@ -12,6 +12,7 @@ import { usePendencias } from '@/hooks/usePendencias';
 import { useContadoresMenu } from '@/hooks/useContadoresMenu';
 import { alternarValores, useValoresOcultos } from '@/lib/ocultarValores';
 import { EmpresaSwitcher } from './EmpresaSwitcher';
+import { irParaTopo } from '@/lib/navegar';
 import { NAV_GRUPOS, NAV_TOPO, TOM_BADGE, ativo, badgeDoMenu, type BadgeMenu, type NavItem } from './navItems';
 
 const CHAVE_RECOLHIDA = 'balanx.sidebar.recolhida';
@@ -90,12 +91,12 @@ export function AppSidebar({ onBusca }: { onBusca: () => void }) {
 
       <nav className={cn('mt-3 min-h-0 flex-1 space-y-4 overflow-y-auto px-3 pb-3', recolhida && 'px-2')} aria-label="Menu principal">
         <div className="space-y-0.5">
-          {NAV_TOPO.map((it) => <Item key={it.href} it={it} atual={ativo(pathname, it.href)} recolhida={recolhida} badge={badgeDe(it.href)} onClick={() => navigate(it.href)} />)}
+          {NAV_TOPO.map((it) => <Item key={it.href} it={it} atual={ativo(pathname, it.href)} recolhida={recolhida} badge={badgeDe(it.href)} onClick={() => { if (pathname === it.href) irParaTopo(); navigate(it.href); }} />)}
         </div>
         {NAV_GRUPOS.map((g) => (
           <div key={g.label} className="space-y-0.5">
             {recolhida ? <Sep /> : <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.1em] text-foreground-subtle">{g.label}</p>}
-            {g.items.map((it) => <Item key={it.href} it={it} atual={ativo(pathname, it.href)} recolhida={recolhida} badge={badgeDe(it.href)} onClick={() => navigate(it.href)} />)}
+            {g.items.map((it) => <Item key={it.href} it={it} atual={ativo(pathname, it.href)} recolhida={recolhida} badge={badgeDe(it.href)} onClick={() => { if (pathname === it.href) irParaTopo(); navigate(it.href); }} />)}
           </div>
         ))}
         {isSuperadmin && (
