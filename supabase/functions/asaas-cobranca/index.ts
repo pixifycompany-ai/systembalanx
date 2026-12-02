@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buscarCandidatas, criarReceita, vincularOuCriarReceita, vincularReceita, type AlvoReceita } from "../_shared/conciliar.ts";
 import { buscarCustomer } from "../_shared/asaas.ts";
+import { FUSO_PADRAO, fusoDoUsuario, hojeNoFuso } from "../_shared/fuso.ts";
 import { assinaturaCompartilhada, hojeSP, sincronizarPausa } from "../_shared/pausa.ts";
 import {
   apagarReceitaSeCriada, conciliarGrupoPorTotal, contratosDaAssinatura, inserirCobranca, isPago, lancarJurosMulta,
@@ -938,8 +939,10 @@ serve(async (req) => {
       if (cob.status === "pago") return json({ ok: true, jaPago: true });
       if (!cob.asaas_payment_id) return json({ error: "Cobrança sem pagamento no Asaas." }, 400);
       // "Hoje" no horário de Brasília (o Asaas valida a data contra Brasília): em UTC, depois das 21h já é "amanhã" e dá erro de data.
-      const hojeSP = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-      const dia = data_pagamento || hojeSP;
+      // O Asaas confere a data com o horário de Brasília; empresas em outro fuso (ex.: MT) usam o próprio, limitado a hoje em Brasília.
+      const hojeBR = hojeNoFuso(FUSO_PADRAO);
+      const hojeEmpresa = hojeNoFuso(await fusoDoUsuario(admin, user.id));
+      const dia = data_pagamento || (hojeEmpresa > hojeBR ? hojeBR : hojeEmpresa);
       // Grupo: a fatura é uma só → recebe o total e baixa todas as linhas/receitas.
       const linhas = await linhasDaFatura(admin, cob);
       const total = Math.round(linhas.reduce((s, l) => s + (Number(l.valor) || 0), 0) * 100) / 100;

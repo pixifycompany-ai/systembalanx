@@ -7,6 +7,7 @@ import { listasEscolhidas, sincronizarGoogleEmSegundoPlano, statusGoogle } from 
 import { pausarContrato, reativarContrato } from '@/lib/pausaContrato';
 import { recalcularFatura, registrarPagamentoFatura, type FaturaDB } from '@/hooks/useFaturas';
 import type { ContaDB } from '@/hooks/useContas';
+import { hojeISO } from '@/lib/fuso';
 
 export interface AcaoCliente {
   id: string; tipo: 'cliente';
@@ -156,7 +157,6 @@ export type AcaoIara = AcaoCliente | AcaoContrato | AcaoCobranca
 /** Só estas colunas podem vir da IARA num alterar_agenda. */
 const CAMPOS_AGENDA = ['titulo', 'data', 'inicio', 'fim', 'dia_inteiro', 'notas', 'cliente_id', 'lembrete_min'] as const;
 
-const hojeISO = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 
 export interface ResultadoAcao {
   id: string;

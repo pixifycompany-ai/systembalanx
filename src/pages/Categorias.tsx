@@ -29,6 +29,7 @@ import {
   type GrupoDRE,
 } from '@/api/categorias';
 import { digitarMoeda, mostrarMoeda } from '@/lib/moeda';
+import { agora } from '@/lib/fuso';
 
 type Tipo = 'receita' | 'despesa';
 
@@ -49,8 +50,8 @@ type UsoMes = Record<string, { valor: number; qtd: number }>;
 
 /** Quanto cada categoria movimentou no mês atual (competência, mesmo critério do DRE). */
 async function fetchUsoDoMes(): Promise<UsoMes> {
-  const ini = format(startOfMonth(new Date()), 'yyyy-MM-dd');
-  const fim = format(endOfMonth(new Date()), 'yyyy-MM-dd');
+  const ini = format(startOfMonth(agora()), 'yyyy-MM-dd');
+  const fim = format(endOfMonth(agora()), 'yyyy-MM-dd');
   const [rec, desp] = await Promise.all([
     buscarTodas<{ valor: number; categoria_id: string | null }>(() => supabase.from('receitas').select('id, valor, categoria_id').gte('data_competencia', ini).lte('data_competencia', fim)),
     buscarTodas<{ valor: number; categoria_id: string | null; fornecedor: string | null }>(() => supabase.from('despesas').select('id, valor, categoria_id, fornecedor').gte('data_competencia', ini).lte('data_competencia', fim)),
@@ -217,7 +218,7 @@ export default function Categorias() {
     .filter((g) => g.itens.length);
   const totalMes = doTipo.reduce((s, c) => s + valorDe(c), 0);
   const contar = (t: Tipo) => categorias.filter((c) => c.tipo === t).length;
-  const mesNome = format(new Date(), 'MMMM', { locale: ptBR });
+  const mesNome = format(agora(), 'MMMM', { locale: ptBR });
 
   const formGrupos = formData.tipo === 'receita' ? GRUPO_DRE_RECEITA : GRUPO_DRE_DESPESA;
   const usoEditando = editingCategoria ? uso[editingCategoria.id] : undefined;

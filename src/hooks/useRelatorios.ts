@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { startOfMonth, endOfMonth, subMonths, format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { agora } from '@/lib/fuso';
 
 export type PeriodFilter = 'month' | 'quarter' | 'year' | 'custom';
 
@@ -46,7 +47,7 @@ export interface ComparativoData {
 }
 
 export function getMonthRange(period: PeriodFilter, customStart?: Date, customEnd?: Date) {
-  const today = new Date();
+  const today = agora();
   let start: Date;
   let end: Date;
 
@@ -308,7 +309,7 @@ function buildComparativo(
   lucroLiquido: Record<string, number>,
   compFilter: ComparativoFilter,
 ): ComparativoData {
-  const today = new Date();
+  const today = agora();
   let p2Start: Date;
   let p1Start: Date;
 

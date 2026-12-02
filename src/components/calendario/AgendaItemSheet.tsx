@@ -11,6 +11,7 @@ import { btn, campoCls, modalCls } from '@/components/reskin/estilos';
 import { useClientes } from '@/hooks/useClientes';
 import type { AgendaItem, NovoAgendaItem } from '@/hooks/useAgenda';
 import { agendasGoogle, conectarGoogle, listasEscolhidas, statusGoogle, type AgendaGoogle } from '@/lib/googleAgenda';
+import { hojeISO } from '@/lib/fuso';
 
 const LEMBRETES = [
   { v: '', l: 'Padrão (30 min antes)' }, { v: '0', l: 'Na hora' }, { v: '10', l: '10 min antes' },
@@ -70,7 +71,7 @@ export function AgendaItemSheet({ aberto, onOpenChange, item, tipoNovo, dataNova
     const t = item?.tipo ?? tipoNovo;
     setTipo(t);
     setTitulo(item?.titulo ?? '');
-    setData(item ? (item.data || dataLocal(item.inicio)) : (dataNova || (t === 'compromisso' ? format(new Date(), 'yyyy-MM-dd') : '')));
+    setData(item ? (item.data || dataLocal(item.inicio)) : (dataNova || (t === 'compromisso' ? hojeISO() : '')));
     setDiaInteiro(item ? item.dia_inteiro || (!item.inicio && t === 'compromisso') : false);
     setHIni(item?.inicio ? hhmm(item.inicio) : '09:00');
     setHFim(item?.fim ? hhmm(item.fim) : item?.inicio ? hhmm(new Date(new Date(item.inicio).getTime() + 3600000).toISOString()) : '10:00');

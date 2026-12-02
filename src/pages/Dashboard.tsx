@@ -28,9 +28,10 @@ import { useProfile } from '@/hooks/useProfile';
 import { usePendencias } from '@/hooks/usePendencias';
 import { formatCurrency } from '@/utils/formatters';
 import { cn } from '@/lib/utils';
+import { agora } from '@/lib/fuso';
 
 function greeting() {
-  const h = new Date().getHours();
+  const h = agora().getHours();
   if (h < 12) return 'Bom dia';
   if (h < 18) return 'Boa tarde';
   return 'Boa noite';
@@ -40,7 +41,7 @@ function greeting() {
 const dataLocal = (iso: string) => new Date(iso.split('T')[0] + 'T00:00:00');
 
 function quandoVence(iso: string): { rot: string; dia: string } {
-  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const hoje = agora(); hoje.setHours(0, 0, 0, 0);
   const d = dataLocal(iso);
   const diff = Math.round((d.getTime() - hoje.getTime()) / 86400000);
   const dia = format(d, 'dd/MM');
@@ -61,7 +62,7 @@ const TOM_ALERTA: Record<Alert['type'], { cls: string; icon: React.ReactNode }> 
 
 export default function Dashboard() {
   // Mês escolhido ("yyyy-MM"). O mês atual mantém o comportamento de sempre.
-  const mesAtual = format(new Date(), 'yyyy-MM');
+  const mesAtual = format(agora(), 'yyyy-MM');
   const [periodo, setPeriodo] = useState(mesAtual);
   const ehAtual = periodo === mesAtual;
   const {
@@ -95,7 +96,7 @@ export default function Dashboard() {
   const passado = periodo < mesAtual;
   // Leva o mês escolhido para o Fluxo de caixa (no mês atual, a URL de sempre).
   const comMes = (url: string) => (ehAtual ? url : `${url}&mes=${periodo}`);
-  const dataExtenso = format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR });
+  const dataExtenso = format(agora(), "EEEE, d 'de' MMMM", { locale: ptBR });
   const primeiroNome = profile?.nome?.split(' ')[0] ?? 'por aqui';
 
   if (isLoading) {
@@ -121,7 +122,7 @@ export default function Dashboard() {
   // Comparações: mesmo período do mês anterior (KPIs de caixa) e fechamento do mês anterior (saldo)
   const mesAnteriorCurto = format(subMonths(dataMes, 1), 'MMM', { locale: ptBR });
   const hintComparacao = ehAtual
-    ? `vs 1–${format(new Date(), 'd')} de ${mesAnteriorCurto}`
+    ? `vs 1–${format(agora(), 'd')} de ${mesAnteriorCurto}`
     : `vs ${format(subMonths(dataMes, 1), 'MMMM', { locale: ptBR })} inteiro`;
   const saldoAnterior = consolidatedHistory.length >= 2 ? consolidatedHistory[consolidatedHistory.length - 2].valor : null;
   const saldoAtualHist = consolidatedHistory.length >= 1 ? consolidatedHistory[consolidatedHistory.length - 1].valor : null;

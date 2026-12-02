@@ -13,6 +13,7 @@ import { ptBR } from 'date-fns/locale';
 import { getValorMensalEquivalente } from '@/utils/contractUtils';
 import type { PeriodFilter } from '@/hooks/useRelatorios';
 import { buscarTodas } from '@/lib/buscarTodas';
+import { agora } from '@/lib/fuso';
 
 const monthKey = (d: Date) => {
   const s = format(d, 'MMM/yy', { locale: ptBR });
@@ -21,7 +22,7 @@ const monthKey = (d: Date) => {
 const fromIso = (s: string | null | undefined) => (s ? parseISO(s) : null);
 
 export function periodWindow(period: PeriodFilter, customStart?: Date, customEnd?: Date) {
-  const today = new Date();
+  const today = agora();
   switch (period) {
     case 'month': return { start: startOfMonth(today), end: endOfMonth(today) };
     case 'quarter': return { start: startOfMonth(subMonths(today, 2)), end: endOfMonth(today) };
@@ -73,7 +74,7 @@ const empty: AdvancedReports = {
 };
 
 async function fetchAll(period: PeriodFilter, customStart?: Date, customEnd?: Date): Promise<AdvancedReports> {
-  const today = new Date();
+  const today = agora();
   const { start: pStart, end: pEnd } = periodWindow(period, customStart, customEnd);
   const since12 = startOfMonth(subMonths(today, 11));
   const fetchSince = pStart < since12 ? pStart : since12; // widen fetch to cover custom ranges

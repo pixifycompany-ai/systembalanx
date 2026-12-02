@@ -12,7 +12,7 @@ import { Sheet as SheetUI, SheetContent } from '@/components/ui/sheet';
 import { BalanxLoader } from '@/components/shared/BalanxLoader';
 import { toast } from 'sonner';
 import {
-  AlertTriangle, Bell, BellRing, Camera, Check, ChevronRight, Copy, Loader2, Lock, LogOut, Mail, MessageSquareText,
+  AlertTriangle, Bell, BellRing, Camera, Check, ChevronRight, Copy, Loader2, Lock, LogOut, Mail, MapPin, MessageSquareText,
   Moon, NotebookPen, RefreshCw, ShieldCheck, Smartphone, Sparkles, Trash2, User,
 } from 'lucide-react';
 import { MfaManager } from '@/components/auth/MfaManager';
@@ -20,6 +20,7 @@ import { GoogleAgendaPainel } from '@/components/perfil/GoogleAgendaPainel';
 import { statusGoogle } from '@/lib/googleAgenda';
 import { AtalhoIphonePainel } from '@/components/perfil/AtalhoIphonePainel';
 import { WhatsAppPainel } from '@/components/perfil/WhatsAppPainel';
+import { ESTADOS, FUSO_POR_UF, fusoAtual } from '@/lib/fuso';
 import { MemoriaIaraPainel } from '@/components/perfil/MemoriaIaraPainel';
 import { cn } from '@/lib/utils';
 import { useTenant } from '@/contexts/TenantContext';
@@ -36,13 +37,13 @@ const LOGO = {
 
 const SECOES = [['conta', 'Conta'], ['seguranca', 'Segurança'], ['notificacoes', 'Notificações'], ['iara', 'IARA'], ['cobranca', 'Cobrança'], ['integracoes', 'Integrações'], ['perigo', 'Zona de perigo']] as const;
 
-type Sheet = null | 'nome' | 'email' | 'senha' | 'mfa' | 'excluir' | 'asaas' | 'regras' | 'google' | 'atalho' | 'whatsapp' | 'memoria';
+type Sheet = null | 'nome' | 'email' | 'senha' | 'mfa' | 'excluir' | 'asaas' | 'regras' | 'google' | 'atalho' | 'whatsapp' | 'memoria' | 'estado';
 
 export default function MeuPerfil() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { profile, avatarSignedUrl, loading, updateNome, updatePushEnabled, uploadAvatar } = useProfile();
-  const { activeTenant } = useTenant();
+  const { activeTenant, refresh: refreshTenant } = useTenant();
   const { theme, setTheme } = useTheme();
   const [secaoAtiva, setSecaoAtiva] = useState<string>('conta');
   const irPara = (id: string) => { setSecaoAtiva(id); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -349,6 +350,18 @@ export default function MeuPerfil() {
 
   const initials = (profile?.nome || user?.email || '?').slice(0, 2).toUpperCase();
   const plano = planoLabel(activeTenant);
+  const [estadoSel, setEstadoSel] = useState('');
+  const [savingEstado, setSavingEstado] = useState(false);
+  const salvarEstado = async () => {
+    if (!activeTenant || !estadoSel) return;
+    setSavingEstado(true);
+    const { error } = await (supabase as any).from('tenants').update({ estado: estadoSel }).eq('id', activeTenant.id);
+    setSavingEstado(false);
+    if (error) { toast.error('Não foi possível salvar', { description: error.message }); return; }
+    await refreshTenant();
+    toast.success('Estado salvo', { description: 'O horário do app já segue esse estado.' });
+    setSheet(null);
+  };
   const fechar = () => setSheet(null);
 
   if (loading) return <BalanxLoader fullscreen={false} />;
@@ -402,6 +415,7 @@ export default function MeuPerfil() {
         <div className="max-w-[760px] space-y-6">
           <Grupo id="conta" titulo="Conta">
             <Linha icon={<User className="h-4 w-4" />} titulo="Nome e foto" sub={`${profile?.nome || 'Sem nome'}${activeTenant?.nome ? ` · ${activeTenant.nome}` : ''}`} onClick={() => setSheet('nome')} />
+            <Linha icon={<MapPin className="h-4 w-4" />} titulo="Estado da empresa" sub={activeTenant?.estado ? `${ESTADOS.find((e) => e.uf === activeTenant.estado)?.nome ?? activeTenant.estado} · horário de ${fusoAtual().split('/')[1]?.replace('_', ' ')}` : 'Não informado · usando o horário do aparelho'} onClick={() => { setEstadoSel(activeTenant?.estado || ''); setSheet('estado'); }} />
             <Linha icon={<Moon className="h-4 w-4" />} titulo="Aparência" direita={
               <Segmented<'light' | 'dark'> size="sm" value={theme} onChange={setTheme} opts={[['light', 'Claro'], ['dark', 'Escuro']]} />
             } />
@@ -519,6 +533,22 @@ export default function MeuPerfil() {
         <Rodape onCancel={fechar}>
           <button type="button" className={btn.primary} onClick={handleSaveNome} disabled={savingNome || !nome.trim()}>
             {savingNome && <Loader2 className="h-4 w-4 animate-spin" />}Salvar
+          </button>
+        </Rodape>
+      </Modal>
+
+      <Modal open={sheet === 'estado'} onClose={fechar} eyebrow="Empresa" title="Estado e horário">
+        <p className="text-[13px] leading-snug text-foreground-muted">O estado define o fuso horário: é ele que decide qual é o "hoje" nos lançamentos, na IARA e nos avisos, mesmo depois das 21h.</p>
+        <Campo label="Estado da empresa">
+          <select value={estadoSel} onChange={(e) => setEstadoSel(e.target.value)} className="h-11 w-full rounded-xl border border-input bg-surface-2 px-3 text-[14px] text-foreground">
+            <option value="">Escolha o estado</option>
+            {ESTADOS.map((e) => <option key={e.uf} value={e.uf}>{e.nome}</option>)}
+          </select>
+        </Campo>
+        {estadoSel && <p className="text-[12.5px] text-foreground-muted">Horário usado: {FUSO_POR_UF[estadoSel] === 'America/Sao_Paulo' ? 'Brasília' : FUSO_POR_UF[estadoSel].split('/')[1].replace('_', ' ')}.</p>}
+        <Rodape onCancel={fechar}>
+          <button type="button" className={btn.primary} onClick={salvarEstado} disabled={savingEstado || !estadoSel || !activeTenant}>
+            {savingEstado && <Loader2 className="h-4 w-4 animate-spin" />}Salvar
           </button>
         </Rodape>
       </Modal>

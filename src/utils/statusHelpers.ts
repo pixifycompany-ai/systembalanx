@@ -1,4 +1,5 @@
 import { parseISO, startOfDay, isEqual, isBefore } from 'date-fns';
+import { agora } from '@/lib/fuso';
 
 /**
  * Determines the display status for a financial item
@@ -19,7 +20,7 @@ export function getDisplayStatus(
   // Check due date for pending items
   if (status === 'pendente' && dataVencimento) {
     const vencimento = startOfDay(parseISO(dataVencimento));
-    const hoje = startOfDay(new Date());
+    const hoje = startOfDay(agora());
 
     // Due today
     if (isEqual(vencimento, hoje)) {

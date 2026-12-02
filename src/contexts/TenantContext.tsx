@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { definirFusoPorUF } from '@/lib/fuso';
 
 // A tabela nova ainda não está nos tipos gerados — usamos um client "solto" p/ ela.
 const sb = supabase as any;
@@ -20,6 +21,8 @@ export interface Tenant {
   ciclo: string | null;
   asaas_customer_id: string | null;
   asaas_subscription_id: string | null;
+  /** UF da empresa: define o fuso horário do "hoje" (vazio = fuso do aparelho). */
+  estado?: string | null;
   /** Empresa extra: o acesso segue o da empresa principal da conta. */
   conta_principal_id?: string | null;
   created_at: string;
@@ -111,6 +114,8 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const activeMembership = memberships.find((m) => m.tenant_id === activeId) || null;
+  // O relógio do app (hojeISO/agora) segue o estado da empresa ativa. Definido já no render, antes dos filhos lerem a data.
+  definirFusoPorUF(activeMembership?.tenant?.estado);
   const role = activeMembership?.papel ?? null;
   // Empresa extra segue a principal; se a pessoa não enxerga mais a principal, vale a própria.
   const principalId = activeMembership?.tenant?.conta_principal_id ?? null;

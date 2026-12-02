@@ -46,6 +46,7 @@ import { findPossibleDuplicate, findDuplicateGroups, type DuplicateMatch, type D
 import { isContratoAtivoHoje, getValorMensalEquivalente } from '@/utils/contractUtils';
 import { Campo, MenuAcoes, ModalFooter, ModalHeader, ModalShell, PageHeader, Secao, Segmented } from '@/components/reskin/kit';
 import { btn, campoCls, modalCls } from '@/components/reskin/estilos';
+import { agora, hojeISO } from '@/lib/fuso';
 
 const RECORRENCIA_OPTIONS = [
   { value: 'semanal', label: 'Semanal (7 dias)' },
@@ -79,7 +80,6 @@ const REC_RESUMO: Record<string, string> = {
 const MENU_ITEM = 'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13.5px] text-foreground hover:bg-surface-2';
 const CORES_AVATAR = ['bg-blue-100 text-blue-700', 'bg-violet-100 text-violet-700', 'bg-emerald-100 text-emerald-700', 'bg-amber-100 text-amber-800', 'bg-rose-100 text-rose-700', 'bg-sky-100 text-sky-700'];
 const corAvatar = (n: string) => CORES_AVATAR[[...n].reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % CORES_AVATAR.length];
-const hojeISO = () => new Date().toLocaleDateString('en-CA');
 
 export default function Contratos() {
   const navigate = useNavigate();
@@ -368,7 +368,7 @@ export default function Contratos() {
     if (!keeper) return;
     setIsMerging(true);
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = hojeISO();
       const losers = mergeGroup.contratos.filter(c => c.id !== keeper.id);
       for (const loser of losers) {
         const valorLoser = Number(loser.valor);
@@ -467,7 +467,7 @@ export default function Contratos() {
       cliente_id: '',
       descricao: '',
       valor: '',
-      data_inicio: new Date().toISOString().split('T')[0],
+      data_inicio: hojeISO(),
       data_fim: '',
       dia_vencimento: '10',
       recorrencia: 'mensal',
@@ -513,7 +513,7 @@ export default function Contratos() {
   // ⋯ → Reajustar valor: abre a edição já com o formulário de reajuste aberto
   const abrirReajuste = (contrato: typeof contratos[0]) => {
     handleEdit(contrato);
-    const nextMonth = new Date();
+    const nextMonth = agora();
     nextMonth.setMonth(nextMonth.getMonth() + 1);
     nextMonth.setDate(1);
     setAditivoData({ valor_novo: '', data_vigencia: nextMonth.toISOString().split('T')[0], motivo: '' });
@@ -591,7 +591,7 @@ export default function Contratos() {
       }
       // Receitas futuras ainda em aberto (geradas pela janela de 12 meses ou lançadas
       // à mão) deixam de fazer sentido: pergunta antes de apagar. Recebidas ficam.
-      const corte = data.data_inativacao || new Date().toISOString().split('T')[0];
+      const corte = data.data_inativacao || hojeISO();
       const { data: futuras } = await supabase.from('receitas').select('id, data_vencimento')
         .eq('contrato_id', editingContrato.id).in('status', ['pendente', 'atrasado'])
         .gt('data_vencimento', corte).order('data_vencimento');
@@ -625,7 +625,7 @@ export default function Contratos() {
     }
 
     const dataInativacao = formData.status !== 'ativo'
-      ? (formData.data_inativacao || new Date().toISOString().split('T')[0])
+      ? (formData.data_inativacao || hojeISO())
       : undefined;
 
     const data: ContratoFormData = {
@@ -1055,7 +1055,7 @@ export default function Contratos() {
                   {editingContrato && (
                     <Secao n={formData.recorrencia !== 'unico' ? 5 : 4} title="Reajustes" extra={!showAditivoForm && (
                       <button type="button" onClick={() => {
-                        const nextMonth = new Date();
+                        const nextMonth = agora();
                         nextMonth.setMonth(nextMonth.getMonth() + 1);
                         nextMonth.setDate(1);
                         setAditivoData({ valor_novo: '', data_vigencia: nextMonth.toISOString().split('T')[0], motivo: '' });

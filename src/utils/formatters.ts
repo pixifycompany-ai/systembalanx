@@ -1,3 +1,4 @@
+import { agora } from '@/lib/fuso';
 // Pixify Company - Formatting Utilities
 
 /**
@@ -179,7 +180,7 @@ export function getRelativeTime(date: string | Date): string {
   // Conta por dia do calendário (local), não por blocos de 24h.
   const d = typeof date === 'string' ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(date) ? date + 'T00:00:00' : date) : date;
   const dia = (x: Date) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate());
-  const diffDays = Math.round((dia(new Date()) - dia(d)) / (1000 * 60 * 60 * 24));
+  const diffDays = Math.round((dia(agora()) - dia(d)) / (1000 * 60 * 60 * 24));
   
   if (diffDays === 0) return 'Hoje';
   if (diffDays === 1) return 'Ontem';
@@ -195,7 +196,7 @@ export function getRelativeTime(date: string | Date): string {
 export function isOverdue(dateStr: string): boolean {
   if (!dateStr) return false;
   const date = new Date(dateStr + 'T00:00:00');
-  const today = new Date();
+  const today = agora();
   today.setHours(0, 0, 0, 0);
   return date < today;
 }
@@ -206,7 +207,7 @@ export function isOverdue(dateStr: string): boolean {
 export function getDaysUntilDue(dateStr: string): number {
   if (!dateStr) return 0;
   const date = new Date(dateStr + 'T00:00:00');
-  const today = new Date();
+  const today = agora();
   today.setHours(0, 0, 0, 0);
   return Math.ceil((date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }

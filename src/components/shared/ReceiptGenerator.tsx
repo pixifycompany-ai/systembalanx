@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Printer } from 'lucide-react';
 import { numberToWords } from '@/utils/numberToWords';
 import { formatCurrency, formatDate, formatCPFCNPJ } from '@/utils/formatters';
+import { agora } from '@/lib/fuso';
 
 const EMPRESA = {
   nome: 'PIXIFY COMPANY',
@@ -48,7 +49,7 @@ export function ReceiptGenerator({ open, onOpenChange, data }: ReceiptGeneratorP
 
   const receiptNumber = `REC-${data.id.slice(-6).toUpperCase()}`;
   const valorExtenso = numberToWords(data.valor);
-  const dataEmissao = new Date().toLocaleDateString('pt-BR');
+  const dataEmissao = agora().toLocaleDateString('pt-BR');
   const isReceita = data.tipo === 'receita';
   const isPix = data.formaPagamento?.toLowerCase().includes('pix');
 

@@ -7,6 +7,7 @@ import { anexosDe } from '@/lib/anexosDespesa';
 import { notasDe } from '@/hooks/useCobrancas';
 import { formatCurrency, formatDate } from '@/utils/formatters';
 import { buscarTodas } from '@/lib/buscarTodas';
+import { agora } from '@/lib/fuso';
 
 export type BlocoPendencia = 'risco' | 'ajuste' | 'documento';
 
@@ -34,7 +35,7 @@ const nome = (r: Linha) => r?.cliente?.nome || r?.clientes?.nome || 'Sem cliente
 const busca = (txt: string) => `/fluxo-caixa?search=${encodeURIComponent(txt.slice(0, 40))}`;
 
 async function carregar(): Promise<{ itens: Pendencia[]; ignoradas: Set<string> }> {
-  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const hoje = agora(); hoje.setHours(0, 0, 0, 0);
   const iso = (d: Date) => format(d, 'yyyy-MM-dd');
   const hojeIso = iso(hoje);
 

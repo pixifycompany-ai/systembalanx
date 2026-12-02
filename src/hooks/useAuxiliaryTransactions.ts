@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { hojeISO } from '@/lib/fuso';
 
 /**
  * Creates auxiliary transactions for juros/multa and tarifa bancária
@@ -54,7 +55,7 @@ export async function createAuxiliaryTransactions({
   const catJurosDespesa = categoriasData?.find(c => c.nome === 'Juros/Multa' && c.tipo === 'despesa');
   const catTarifa = categoriasData?.find(c => c.nome === 'Tarifa Bancária' && c.tipo === 'despesa');
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = hojeISO();
 
   // Imposto (sempre despesa) — garante a categoria "Impostos" mesmo se não for padrão.
   let catImpostoId: string | null = null;

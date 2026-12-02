@@ -9,6 +9,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
+import { hojeISO } from '@/lib/fuso';
 
 // Tabelas fora dos tipos gerados (cobrancas, agenda_itens)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,7 +18,7 @@ const db = supabase as any;
 const CINCO_MIN = 5 * 60_000;
 
 export function useContadoresMenu() {
-  const hoje = format(new Date(), 'yyyy-MM-dd');
+  const hoje = hojeISO();
 
   const fin = useQuery({
     queryKey: ['dashboard', 'menu-contadores', hoje],

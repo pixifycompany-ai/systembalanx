@@ -7,6 +7,7 @@ import { formatCurrency } from '@/utils/formatters';
 import { cn } from '@/lib/utils';
 import { btn } from '@/components/reskin/estilos';
 import { digitarMoeda, mostrarMoeda } from '@/lib/moeda';
+import { agora } from '@/lib/fuso';
 
 type Opcao = { value: string; label: string; color?: string };
 
@@ -71,7 +72,7 @@ export function Stepper({ valor, min, max, onChange, rotulo }: { valor: number; 
 
 /** Atalhos de data: Hoje, Ontem, Amanhã, +7 dias, Fim do mês. */
 export function QuickDatas({ onSelect, className }: { onSelect: (iso: string) => void; className?: string }) {
-  const hoje = new Date();
+  const hoje = agora();
   const ops: [string, Date][] = [['Hoje', hoje], ['Ontem', addDays(hoje, -1)], ['Amanhã', addDays(hoje, 1)], ['+7 dias', addDays(hoje, 7)], ['Fim do mês', endOfMonth(hoje)]];
   return (
     <div className={cn('flex flex-wrap gap-1', className)}>

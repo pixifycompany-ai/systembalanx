@@ -18,6 +18,7 @@ import { fetchCategoriasByTipo } from '@/api/categorias';
 import { useContas } from '@/hooks/useContas';
 import { recalcularFatura } from '@/hooks/useFaturas';
 import type { PropostaLancamento } from '@/hooks/useFinancialAdvisor';
+import { hojeISO } from '@/lib/fuso';
 
 type Tipo = 'receita' | 'despesa';
 export type AlvoSheet =
@@ -37,7 +38,7 @@ const FORMAS = [
   { value: 'transferencia', label: 'Transferência' }, { value: 'dinheiro', label: 'Dinheiro' },
 ];
 
-const hoje = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const hoje = () => hojeISO();
 
 export function LancamentoSheet({ alvo, onClose }: { alvo: AlvoSheet | null; onClose: () => void }) {
   const qc = useQueryClient();

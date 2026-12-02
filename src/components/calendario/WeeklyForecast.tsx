@@ -5,6 +5,7 @@ import { formatCurrency } from '@/utils/formatters';
 import { cn } from '@/lib/utils';
 import { SectionCard } from '@/components/shared/SectionCard';
 import type { DayTransactions, DayItem } from '@/hooks/useCalendario';
+import { agora } from '@/lib/fuso';
 
 export type CalFiltro = 'a_pagar' | 'a_receber' | 'pago' | 'recebido';
 
@@ -50,7 +51,7 @@ export function WeeklyForecast({
       }
     }
     const sorted = Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-    const todayWk = format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
+    const todayWk = format(startOfWeek(agora(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
     let acumulado = 0;
     return sorted.map(([key, v]) => {
       const saldo = v.entradas - v.saidas;

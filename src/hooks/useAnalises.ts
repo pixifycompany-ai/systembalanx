@@ -4,6 +4,7 @@ import { startOfMonth, endOfMonth, subMonths, format, addMonths, parseISO, diffe
 import { ptBR } from 'date-fns/locale';
 import { isContratoAtivoNoPeriodo, getValorMensalNaData, getMesesRelacionamento, isContratoAtivoHoje, getClientesAtivosNoPeriodo, getClientesAtivosHoje, type AditivoBase, type ContratoBase } from '@/utils/contractUtils';
 import { buscarTodas } from '@/lib/buscarTodas';
+import { agora } from '@/lib/fuso';
 
 export interface LTVEvolutionData {
   mes: string;
@@ -77,7 +78,7 @@ export interface AnalysisData {
 export type PeriodoAnalises = 'geral' | '6m' | '12m' | 'ano';
 
 /** Meses de histórico e de projeção de cada período ('geral' = undefined → padrão). */
-export function janelaDoPeriodo(periodo: PeriodoAnalises, hoje = new Date()): { meses?: number; horizonte?: number } {
+export function janelaDoPeriodo(periodo: PeriodoAnalises, hoje = agora()): { meses?: number; horizonte?: number } {
   if (periodo === '6m') return { meses: 6, horizonte: 6 };
   if (periodo === '12m') return { meses: 12, horizonte: 12 };
   if (periodo === 'ano') return { meses: hoje.getMonth() + 1, horizonte: Math.max(1, 12 - (hoje.getMonth() + 1)) };
@@ -85,7 +86,7 @@ export function janelaDoPeriodo(periodo: PeriodoAnalises, hoje = new Date()): { 
 }
 
 async function fetchAnalysisData(periodo: PeriodoAnalises = 'geral'): Promise<Omit<AnalysisData, 'isLoading' | 'error'>> {
-  const today = new Date();
+  const today = agora();
   const { meses: janela, horizonte } = janelaDoPeriodo(periodo, today);
   // Início da janela (1º dia do mês mais antigo). Sem janela: sem corte.
   const inicioJanela = janela ? startOfMonth(subMonths(today, janela - 1)) : null;

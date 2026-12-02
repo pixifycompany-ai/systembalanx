@@ -2,6 +2,7 @@
 
 import { apiGet, apiPost, apiDelete } from './config';
 import type { Contrato, ContratoFormData } from '@/types/finance';
+import { agora } from '@/lib/fuso';
 
 /**
  * Fetch all contratos
@@ -49,7 +50,7 @@ export async function deleteContrato(id: string): Promise<void> {
  * Generate next contract number
  */
 export function generateContratoNumber(): string {
-  const year = new Date().getFullYear();
+  const year = agora().getFullYear();
   const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
   return `CONT-${year}-${random}`;
 }

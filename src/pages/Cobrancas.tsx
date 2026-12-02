@@ -40,6 +40,7 @@ import {
   Paperclip, FileText, ShieldCheck, Layers, Users, Mail, CalendarOff, CalendarCheck, Search, AlertTriangle, Check, Link2, Unlink, BellRing,
   Copy, Settings2, Landmark, X,
 } from 'lucide-react';
+import { agora, hojeISO } from '@/lib/fuso';
 
 const toneCls: Record<string, string> = {
   success: 'bg-success-bg text-success-fg',
@@ -151,9 +152,9 @@ export default function Cobrancas() {
 
   // Período (por vencimento): mês com ‹ ›, intervalo personalizado, ou tudo.
   const [periodoModo, setPeriodoModo] = useState<'mes' | 'custom' | 'tudo'>('mes');
-  const [mesRef, setMesRef] = useState(format(new Date(), 'yyyy-MM'));
-  const [customDe, setCustomDe] = useState(format(startOfMonth(new Date()), 'yyyy-MM-dd'));
-  const [customAte, setCustomAte] = useState(format(endOfMonth(new Date()), 'yyyy-MM-dd'));
+  const [mesRef, setMesRef] = useState(format(agora(), 'yyyy-MM'));
+  const [customDe, setCustomDe] = useState(format(startOfMonth(agora()), 'yyyy-MM-dd'));
+  const [customAte, setCustomAte] = useState(format(endOfMonth(agora()), 'yyyy-MM-dd'));
   const periodo = useMemo<{ de: string; ate: string } | null>(() => {
     if (periodoModo === 'tudo') return null;
     if (periodoModo === 'custom') return { de: customDe, ate: customAte };
@@ -275,7 +276,7 @@ export default function Cobrancas() {
   const textoWhats = (cob: FaturaView) => {
     const cli = cob.cliente_id ? clienteById.get(cob.cliente_id) : undefined;
     const usaPix = !!cob.envio_pix && !!pixCfg.chave;
-    const diff = differenceInCalendarDays(parseISO(cob.vencimento), new Date());
+    const diff = differenceInCalendarDays(parseISO(cob.vencimento), agora());
     return preencherTemplate(usaPix ? (pixCfg.template || WHATSAPP_TEMPLATE_PIX_PADRAO) : whatsappTemplate, {
       cliente: cli?.nome || 'cliente',
       descricao: cob.descricao || 'cobrança',
@@ -401,7 +402,7 @@ export default function Cobrancas() {
     const { data } = await (supabase as any).from('email_envios')
       .select('id, cobranca_id, para, assunto, status, erro, created_at')
       .in('status', ['falhou', 'devolvido', 'spam']).eq('visto', false)
-      .gte('created_at', format(addDays(new Date(), -30), 'yyyy-MM-dd'))
+      .gte('created_at', format(addDays(agora(), -30), 'yyyy-MM-dd'))
       .order('created_at', { ascending: false }).limit(10);
     const falhas = (data || []) as FalhaEmail[];
     // Falha já resolvida: a mesma cobrança foi reenviada depois para o mesmo e-mail e saiu.
@@ -455,7 +456,7 @@ export default function Cobrancas() {
     const usaPix = !!cob.envio_pix && !!pixCfg.chave;
     // Corpo prefillado com o template salvo no Meu Perfil (ou um padrão), já substituído.
     const corpoTpl = emailCfg.corpo || 'Sua cobrança de {descricao} {prazo}. Qualquer dúvida, é só responder este e-mail.';
-    const diff = differenceInCalendarDays(parseISO(cob.vencimento), new Date());
+    const diff = differenceInCalendarDays(parseISO(cob.vencimento), agora());
     setEmCob(cob);
     setEmPara(cli?.email || '');
     setEmIntro(preencherTemplate(corpoTpl, {
@@ -485,8 +486,8 @@ export default function Cobrancas() {
       descricao: emCob.descricao || 'cobrança',
       valor: formatCurrency(Number(emCob.valor)),
       vencimento: formatDate(emCob.vencimento),
-      prazo: frasePrazo(differenceInCalendarDays(parseISO(emCob.vencimento), new Date())),
-      dias: String(Math.abs(differenceInCalendarDays(parseISO(emCob.vencimento), new Date()))),
+      prazo: frasePrazo(differenceInCalendarDays(parseISO(emCob.vencimento), agora())),
+      dias: String(Math.abs(differenceInCalendarDays(parseISO(emCob.vencimento), agora()))),
       // Chave PIX no lugar do boleto/link do Asaas (igual ao WhatsApp)
       link: usaPix ? null : (emCob.invoice_url || null),
       pix: usaPix ? pixCfg.chave : null,
@@ -539,14 +540,14 @@ export default function Cobrancas() {
   const [avRegra, setAvRegra] = useState<RegraAuto>(REGRA_PADRAO);
   // Parcelamento com datas/valores personalizados
   const [parcelar, setParcelar] = useState(false);
-  const emptyPc = { total: '', count: 4, intervalo: 30, first: format(new Date(), 'yyyy-MM-dd') };
+  const emptyPc = { total: '', count: 4, intervalo: 30, first: hojeISO() };
   const [pc, setPc] = useState(emptyPc);
   const [pcRows, setPcRows] = useState<{ valor: string; vencimento: string }[]>([]);
   const gerarParcelas = () => {
     const total = parseFloat(pc.total) || 0;
     const n = Math.max(2, Math.min(60, Math.floor(Number(pc.count)) || 2));
     const interval = Math.max(1, Math.floor(Number(pc.intervalo)) || 30);
-    const first = pc.first || format(new Date(), 'yyyy-MM-dd');
+    const first = pc.first || hojeISO();
     const base = Math.floor((total / n) * 100) / 100;
     const last = Math.round((total - base * (n - 1)) * 100) / 100;
     setPcRows(Array.from({ length: n }, (_, i) => ({
@@ -748,8 +749,8 @@ export default function Cobrancas() {
   };
 
   // ===== Grupos por situação =====
-  const hojeStr = format(new Date(), 'yyyy-MM-dd');
-  const em7 = format(addDays(new Date(), 6), 'yyyy-MM-dd');
+  const hojeStr = hojeISO();
+  const em7 = format(addDays(agora(), 6), 'yyyy-MM-dd');
   const grupos = useMemo(() => {
     const byVenc = (a: FaturaView, b: FaturaView) => (a.vencimento || '').localeCompare(b.vencimento || '');
     const out: { titulo: string; cor?: string; itens: FaturaView[] }[] = [
@@ -765,7 +766,7 @@ export default function Cobrancas() {
   const quando = (c: FaturaView) => {
     if (c.status === 'pago') return { txt: c.data_pagamento ? `paga em ${formatDate(c.data_pagamento)}` : 'paga', cor: 'text-success-fg' };
     if (c.status === 'cancelado' || c.status === 'estornado') return { txt: COBRANCA_STATUS_LABEL[c.status]?.label.toLowerCase() || c.status, cor: 'text-foreground-muted' };
-    const d = differenceInCalendarDays(parseISO(c.vencimento), new Date());
+    const d = differenceInCalendarDays(parseISO(c.vencimento), agora());
     if (d < 0) return { txt: `atrasada há ${-d} dia${d === -1 ? '' : 's'}`, cor: 'text-danger-fg' };
     if (d === 0) return { txt: 'vence hoje', cor: 'text-warning-fg' };
     if (d === 1) return { txt: 'vence amanhã', cor: 'text-foreground' };
@@ -817,7 +818,7 @@ export default function Cobrancas() {
         {periodoModo === 'mes' && (
           <div className="flex items-center justify-between gap-1 rounded-full border border-border bg-surface p-1 max-sm:w-full">
             <button aria-label="Mês anterior" onClick={() => setMesRef(format(addMonths(parseISO(`${mesRef}-01`), -1), 'yyyy-MM'))} className="grid h-8 w-8 place-items-center rounded-full text-foreground-muted hover:bg-surface-2"><ChevronLeft className="h-4 w-4" /></button>
-            <button onClick={() => setMesRef(format(new Date(), 'yyyy-MM'))} title="Voltar para o mês atual" className="whitespace-nowrap px-1 text-[13px] text-foreground">{format(parseISO(`${mesRef}-01`), 'MMMM yyyy', { locale: ptBR })}</button>
+            <button onClick={() => setMesRef(format(agora(), 'yyyy-MM'))} title="Voltar para o mês atual" className="whitespace-nowrap px-1 text-[13px] text-foreground">{format(parseISO(`${mesRef}-01`), 'MMMM yyyy', { locale: ptBR })}</button>
             <button aria-label="Próximo mês" onClick={() => setMesRef(format(addMonths(parseISO(`${mesRef}-01`), 1), 'yyyy-MM'))} className="grid h-8 w-8 place-items-center rounded-full text-foreground-muted hover:bg-surface-2"><ChevronRight className="h-4 w-4" /></button>
           </div>
         )}
@@ -1310,7 +1311,7 @@ export default function Cobrancas() {
                             ))}
                           </div>
                           <div className="flex items-center justify-between text-[12.5px]">
-                            <button type="button" onClick={() => setPcRows((prev) => [...prev, { valor: '0', vencimento: format(addDays(parseISO(prev[prev.length - 1]?.vencimento || format(new Date(), 'yyyy-MM-dd')), Math.max(1, Number(pc.intervalo) || 30)), 'yyyy-MM-dd') }])} className="text-primary hover:underline">+ Adicionar parcela</button>
+                            <button type="button" onClick={() => setPcRows((prev) => [...prev, { valor: '0', vencimento: format(addDays(parseISO(prev[prev.length - 1]?.vencimento || hojeISO()), Math.max(1, Number(pc.intervalo) || 30)), 'yyyy-MM-dd') }])} className="text-primary hover:underline">+ Adicionar parcela</button>
                             <span className="text-foreground-muted">Soma: <b className="font-heading tabular-nums text-foreground">{formatCurrency(somaParcelas)}</b> ({pcRows.length}x)</span>
                           </div>
                         </>

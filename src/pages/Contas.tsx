@@ -27,6 +27,7 @@ import { getFaturaAtual } from '@/utils/faturaCalculator';
 import { ConferirSaldoSheet } from '@/components/contas/ConferirSaldoSheet';
 import { cn } from '@/lib/utils';
 import { digitarMoeda, mostrarMoeda } from '@/lib/moeda';
+import { agora } from '@/lib/fuso';
 
 const CONTA_TIPOS = [
   { value: 'corrente', label: 'Corrente' },
@@ -56,8 +57,8 @@ function useMovimentoContas() {
     queryKey: ['contas-movimento-mes'],
     staleTime: 30_000,
     queryFn: async () => {
-      const ini = format(startOfMonth(new Date()), 'yyyy-MM-dd');
-      const fim = format(endOfMonth(new Date()), 'yyyy-MM-dd');
+      const ini = format(startOfMonth(agora()), 'yyyy-MM-dd');
+      const fim = format(endOfMonth(agora()), 'yyyy-MM-dd');
       const [rec, desp, conf] = await Promise.all([
         supabase.from('receitas').select('conta_id, valor').eq('status', 'recebido').gte('data_recebimento', ini).lte('data_recebimento', fim).not('conta_id', 'is', null),
         supabase.from('despesas').select('conta_id, valor').eq('status', 'pago').gte('data_pagamento', ini).lte('data_pagamento', fim).not('conta_id', 'is', null),
@@ -263,7 +264,7 @@ export default function Contas() {
                 {bankAccounts.map((c) => {
                   const m = movimento?.mov.get(c.id);
                   const conf = movimento?.ultima.get(c.id);
-                  const dias = conf ? differenceInCalendarDays(new Date(), parseISO(conf.quando)) : null;
+                  const dias = conf ? differenceInCalendarDays(agora(), parseISO(conf.quando)) : null;
                   return (
                     <div key={c.id} className="rounded-[24px] border border-border bg-surface p-4">
                       <div className="flex items-start gap-3">

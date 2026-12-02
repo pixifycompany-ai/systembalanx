@@ -4,6 +4,7 @@ import { calcularIndicadores, GRUPOS_INDICADORES } from "../_shared/indicadores.
 import { GLOSSARIO_INDICADORES } from "../_shared/glossarioIara.ts";
 import { podeOutrasAgendas } from "../_shared/google.ts";
 import { estadoSessao } from "../_shared/whatsapp.ts";
+import { fusoDoUsuario, hojeNoFuso } from "../_shared/fuso.ts";
 import { cruzarFatura, parecido } from "./conferir.ts";
 import { acharConta, cobrancasLista, contratosLista, extratoConta, historicoEnvios, listarTransferencias, metas as metasIara, orcamento as orcamentoIara, pagamentosDaFatura, pendencias as pendenciasIara, situacaoContrato, type CtxConsulta } from "./consultas.ts";
 
@@ -169,7 +170,9 @@ serve(async (req) => {
     // atual e qualquer outro período (o que a pessoa disser na pergunta) vai pelas ferramentas.
     const { startDate, endDate, periodLabel } = getPeriodDates("current_month");
     // HOJE no fuso do Brasil (não UTC) — evita "virar o dia" à noite.
-    const hojeISO = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+    // "Hoje" no fuso da empresa (estado do cadastro); sem estado, Brasília.
+    const fusoEmpresa = await fusoDoUsuario(supabase);
+    const hojeISO = hojeNoFuso(fusoEmpresa);
     // Âncoras de data calculadas AQUI (o modelo erra aritmética de data). Semana
     // de SEGUNDA a DOMINGO, igual ao Calendário (date-fns weekStartsOn: 1).
     const _baseDia = new Date(hojeISO + "T12:00:00Z");

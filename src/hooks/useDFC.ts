@@ -11,6 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { endOfMonth, format, parseISO, startOfMonth } from 'date-fns';
 import { getMonthColumns, getMonthRange, type DRERow, type PeriodFilter } from '@/hooks/useRelatorios';
 import { buscarTodas } from '@/lib/buscarTodas';
+import { agora } from '@/lib/fuso';
 
 type Grupo = 'imposto' | 'custo_variavel' | 'desp_comercial' | 'desp_administrativa' | 'desp_pessoal' | 'desp_operacional' | 'distribuicao_lucro';
 
@@ -92,7 +93,7 @@ async function fetchDFC(period: PeriodFilter, customStart?: Date, customEnd?: Da
   // Quitado com data no FUTURO (normalmente ano digitado errado): o saldo da conta já
   // desconta pelo status, então o caixa considera HOJE — assim o caixa de hoje é sempre
   // igual ao saldo real da conta. A data original fica no aviso pra pessoa corrigir.
-  const hoje = isoDia(new Date());
+  const hoje = isoDia(agora());
   const quitadosNoFuturo = [
     ...entradas.filter((r) => doBanco(r.conta_id) && r.data_recebimento && r.data_recebimento > hoje)
       .map((r) => ({ tipo: 'entrada' as const, descricao: r.descricao || 'Receita', valor: Number(r.valor), data: r.data_recebimento! })),

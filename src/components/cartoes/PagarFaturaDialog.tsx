@@ -12,6 +12,7 @@ import type { ContaDB } from '@/hooks/useContas';
 import type { FaturaDB } from '@/hooks/useFaturas';
 import { useFaturas } from '@/hooks/useFaturas';
 import { digitarMoeda, mostrarMoeda } from '@/lib/moeda';
+import { hojeISO } from '@/lib/fuso';
 
 interface PagarFaturaDialogProps {
   open: boolean;
@@ -30,7 +31,7 @@ interface Linha {
 export function PagarFaturaDialog({ open, onOpenChange, cartao, fatura, contasBancarias }: PagarFaturaDialogProps) {
   const { pagarFatura } = useFaturas(cartao.id);
   const restante = Math.round((Number(fatura.valor_total) - Number(fatura.valor_pago)) * 100) / 100;
-  const today = format(new Date(), 'yyyy-MM-dd');
+  const today = hojeISO();
 
   const [linhas, setLinhas] = useState<Linha[]>([]);
   const [modo, setModo] = useState<'total' | 'outro'>('total');

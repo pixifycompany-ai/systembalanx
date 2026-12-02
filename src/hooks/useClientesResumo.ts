@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { getValorMensalEquivalente, isContratoAtivoHoje, type ContratoBase } from '@/utils/contractUtils';
 import { buscarTodas } from '@/lib/buscarTodas';
+import { agora } from '@/lib/fuso';
 
 /** Contrato resumido para a ficha do cliente. */
 export interface ContratoResumo {
@@ -50,7 +51,7 @@ export function useClientesResumo() {
         supabase.from('contratos').select('*'),
         buscarTodas(() => supabase.from('receitas').select('id, cliente_id, descricao, valor, status, data_vencimento, data_recebimento').not('cliente_id', 'is', null)),
       ]);
-      const anoAtual = String(new Date().getFullYear());
+      const anoAtual = String(agora().getFullYear());
       const mapa = new Map<string, ClienteNumeros>();
       const pegar = (id: string) => {
         let n = mapa.get(id);

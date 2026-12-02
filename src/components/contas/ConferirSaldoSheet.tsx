@@ -21,6 +21,7 @@ import {
   type Causa, type ConferenciaSalva, type Movimento,
 } from '@/lib/conferenciaSaldo';
 import { digitarMoeda, mostrarMoeda } from '@/lib/moeda';
+import { hojeISO } from '@/lib/fuso';
 
 interface Props {
   open: boolean;
@@ -34,7 +35,7 @@ interface Resultado { saldoSistema: number; saldoBanco: number; diferenca: numbe
 
 export function ConferirSaldoSheet({ open, onOpenChange, contas, contaInicial, onAjustado }: Props) {
   const navigate = useNavigate();
-  const hoje = format(new Date(), 'yyyy-MM-dd');
+  const hoje = hojeISO();
   const [contaId, setContaId] = useState<string>('');
   const [data, setData] = useState(hoje);
   const [valorTxt, setValorTxt] = useState('');

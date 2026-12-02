@@ -4,6 +4,8 @@ import { formatCurrency } from '@/utils/formatters';
 import { cn } from '@/lib/utils';
 import { SectionCard } from '@/components/shared/SectionCard';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { agora } from '@/lib/fuso';
+import { addDays, format } from 'date-fns';
 
 export interface UpcomingItem {
   id: string;
@@ -33,7 +35,7 @@ export function UpcomingDueWidget({
 }: UpcomingDueWidgetProps) {
   // Dias até o vencimento (negativo = atrasado)
   const diasAte = (dateStr: string) => {
-    const today = new Date();
+    const today = agora();
     today.setHours(0, 0, 0, 0);
     const due = new Date(dateStr + 'T00:00:00');
     return Math.round((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
@@ -139,7 +141,7 @@ export const MOCK_UPCOMING_ITEMS: UpcomingItem[] = [
     tipo: 'receita',
     descricao: 'Gestão de Redes Sociais',
     valor: 2700,
-    data_vencimento: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    data_vencimento: format(addDays(agora(), 1), 'yyyy-MM-dd'),
     cliente_ou_fornecedor: 'Tech Solutions',
   },
   {
@@ -147,7 +149,7 @@ export const MOCK_UPCOMING_ITEMS: UpcomingItem[] = [
     tipo: 'despesa',
     descricao: 'Assinatura Adobe',
     valor: 299,
-    data_vencimento: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    data_vencimento: format(addDays(agora(), 2), 'yyyy-MM-dd'),
     cliente_ou_fornecedor: 'Adobe',
   },
   {
@@ -155,7 +157,7 @@ export const MOCK_UPCOMING_ITEMS: UpcomingItem[] = [
     tipo: 'receita',
     descricao: 'Projeto Website',
     valor: 5500,
-    data_vencimento: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    data_vencimento: format(addDays(agora(), 3), 'yyyy-MM-dd'),
     cliente_ou_fornecedor: 'Marketing Pro',
   },
   {
@@ -163,7 +165,7 @@ export const MOCK_UPCOMING_ITEMS: UpcomingItem[] = [
     tipo: 'despesa',
     descricao: 'Servidor Cloud',
     valor: 850,
-    data_vencimento: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    data_vencimento: format(addDays(agora(), 5), 'yyyy-MM-dd'),
     cliente_ou_fornecedor: 'AWS',
   },
 ];

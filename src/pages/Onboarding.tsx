@@ -18,6 +18,7 @@ import { BalanxLoader } from '@/components/shared/BalanxLoader';
 import { Sparkle } from '@/components/shared/Sparkle';
 import { HexWatermark } from '@/components/shared/NavySurface';
 import { NAVY_SURFACE_BG, NAVY_SURFACE_SHADOW, NAVY_TONE } from '@/components/shared/navyTokens';
+import { agora } from '@/lib/fuso';
 
 // tenants e a RPC de criação ainda não estão nos tipos gerados — client "solto" só p/ eles.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -97,7 +98,7 @@ export default function Onboarding() {
   const pessoal = perfil === 'pessoal';
   const passos: Step[] = pessoal ? ['negocio', 'conta', 'pronto'] : ['negocio', 'conta', 'meta', 'pronto'];
   const idx = passos.indexOf(step);
-  const mesNome = format(new Date(), 'MMMM', { locale: ptBR });
+  const mesNome = format(agora(), 'MMMM', { locale: ptBR });
   const bancoSel = BANCOS.find((b) => b.nome === banco) ?? BANCOS[BANCOS.length - 1];
   const nomeConta = banco === 'Outro' ? 'Conta principal' : banco;
   const fimTrial = activeTenant?.trial_ends_at ? new Date(activeTenant.trial_ends_at) : addDays(new Date(), 14);
@@ -167,7 +168,7 @@ export default function Onboarding() {
     if (metaCents <= 0) { avancar(); return; }
     setSalvando(true);
     try {
-      const periodo = format(new Date(), 'yyyy-MM');
+      const periodo = format(agora(), 'yyyy-MM');
       const { error } = await supabase.from('metas').insert({ user_id: user.id, tipo: 'faturamento', periodo, valor_meta: metaCents / 100 });
       if (error) throw error;
       setMetaSalva(metaCents / 100);
@@ -374,9 +375,9 @@ export default function Onboarding() {
               <span className="truncate rounded-full border border-border bg-surface px-3 py-1 text-[12px] font-semibold text-foreground">
                 {negocio.trim() || (pessoal ? 'Minha conta' : 'Seu negócio')}
               </span>
-              <span className="text-[12px] text-foreground-muted">{format(new Date(), "d 'de' MMM", { locale: ptBR })}</span>
+              <span className="text-[12px] text-foreground-muted">{format(agora(), "d 'de' MMM", { locale: ptBR })}</span>
             </div>
-            <p className="mt-4 text-[13px] text-foreground-muted">Boa {new Date().getHours() < 12 ? 'dia' : new Date().getHours() < 18 ? 'tarde' : 'noite'},</p>
+            <p className="mt-4 text-[13px] text-foreground-muted">Boa {agora().getHours() < 12 ? 'dia' : agora().getHours() < 18 ? 'tarde' : 'noite'},</p>
             <p className="text-[26px] font-semibold leading-tight tracking-[-0.03em] text-foreground">
               <span className={serif}>{primeiroNome || 'você'}</span>
             </p>

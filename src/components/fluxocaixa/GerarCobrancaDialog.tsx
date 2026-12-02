@@ -14,6 +14,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { formatCurrency } from '@/utils/formatters';
 import { cn } from '@/lib/utils';
 import type { TransacaoUnificada } from '@/types/fluxoCaixa';
+import { hojeISO } from '@/lib/fuso';
 
 const FORMAS = [
   { value: 'UNDEFINED', label: 'Cliente escolhe' },
@@ -38,7 +39,6 @@ interface Props {
   onDone?: () => void;
 }
 
-const hojeISO = () => format(new Date(), 'yyyy-MM-dd');
 
 export function GerarCobrancaDialog({ transacao: t, contas, onOpenChange, onDone }: Props) {
   const [parcelas, setParcelas] = useState<Parcela[]>([]);

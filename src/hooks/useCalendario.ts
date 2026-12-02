@@ -7,6 +7,7 @@ import {
   endOfWeek,
   format,
 } from 'date-fns';
+import { agora } from '@/lib/fuso';
 
 export type CalendarioModo = 'mes' | 'semana' | 'hoje';
 
@@ -162,7 +163,7 @@ export function useCalendario(
     ref = new Date(yearOrModo, (monthOrRef as number) ?? 0, 1);
   } else {
     modo = yearOrModo;
-    ref = (monthOrRef as Date) || refDate || new Date();
+    ref = (monthOrRef as Date) || refDate || agora();
   }
 
   const cacheKey = format(ref, 'yyyy-MM-dd');

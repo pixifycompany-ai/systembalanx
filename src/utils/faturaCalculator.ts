@@ -1,4 +1,5 @@
 import { addMonths, format, getDaysInMonth, parseISO, startOfMonth } from 'date-fns';
+import { agora } from '@/lib/fuso';
 
 /**
  * Dada uma data de compra e o dia de fechamento do cartão,
@@ -116,7 +117,7 @@ export function getFaturaAtual<F extends {
   if (minhas.length === 0) return null;
 
   const dia = cartao.dia_fechamento ?? 1;
-  const competenciaAtual = calcularCompetenciaFatura(new Date(), dia);
+  const competenciaAtual = calcularCompetenciaFatura(agora(), dia);
   const competenciaIso = format(competenciaAtual, 'yyyy-MM-dd');
 
   const matchCompetencia = minhas.find((f) => f.competencia === competenciaIso);

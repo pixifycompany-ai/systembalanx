@@ -7,6 +7,7 @@ import { formatCurrency } from '@/utils/formatters';
 import { cn } from '@/lib/utils';
 import type { ContaDB } from '@/hooks/useContas';
 import type { FaturaDB } from '@/hooks/useFaturas';
+import { hojeISO } from '@/lib/fuso';
 
 interface CartaoCardProps {
   cartao: ContaDB;
@@ -25,7 +26,7 @@ interface CartaoCardProps {
 /** Situação da fatura atual para o selo do cartão. */
 function situacao(f: FaturaDB | null | undefined, emAberto: number) {
   if (!f) return { txt: 'Sem fatura aberta', cls: 'bg-white/15 text-white' };
-  const hoje = format(new Date(), 'yyyy-MM-dd');
+  const hoje = hojeISO();
   if (emAberto <= 0.009) return { txt: 'Fatura paga', cls: 'bg-emerald-300/90 text-emerald-950' };
   if (f.data_vencimento < hoje) return { txt: 'Vencida', cls: 'bg-rose-400 text-white' };
   if (f.status === 'fechada' || f.data_fechamento <= hoje) return { txt: `Fechada · pague até ${format(parseISO(f.data_vencimento), 'dd/MM')}`, cls: 'bg-amber-300/90 text-amber-950' };

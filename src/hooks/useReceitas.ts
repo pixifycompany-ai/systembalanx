@@ -6,6 +6,7 @@ import { parseISO, startOfDay, isBefore } from 'date-fns';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ClienteDB } from './useClientes';
 import { buscarTodas } from '@/lib/buscarTodas';
+import { agora } from '@/lib/fuso';
 
 const CACHE_KEYS_TO_INVALIDATE = ['contas', 'dashboard', 'analises', 'calendario', 'relatorios', 'fluxo-caixa'];
 
@@ -71,7 +72,7 @@ export function useReceitas() {
 
   // Update overdue items to 'atrasado' status
   const updateOverdueStatus = useCallback(async (items: ReceitaDB[]) => {
-    const today = startOfDay(new Date());
+    const today = startOfDay(agora());
     
     const overdueIds = items
       .filter(item => {

@@ -6,6 +6,7 @@
 import { format } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { formatDate } from '@/utils/formatters';
+import { hojeISO } from '@/lib/fuso';
 
 export interface ContratoPausavel {
   id: string;
@@ -16,7 +17,7 @@ export interface ContratoPausavel {
 
 export type EstadoPausa = 'pausado' | 'agendada' | null;
 
-export function estadoPausa(c: ContratoPausavel, hoje = format(new Date(), 'yyyy-MM-dd')): EstadoPausa {
+export function estadoPausa(c: ContratoPausavel, hoje = hojeISO()): EstadoPausa {
   if (!c.pausado_desde) return null;
   if (c.pausado_ate && c.pausado_ate < hoje) return null;
   return c.pausado_desde <= hoje ? 'pausado' : 'agendada';

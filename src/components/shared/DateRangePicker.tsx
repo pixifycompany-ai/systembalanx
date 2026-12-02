@@ -8,6 +8,7 @@ import { ArrowRight } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { agora } from '@/lib/fuso';
 
 interface DateRangePickerProps {
   from?: Date;
@@ -23,7 +24,7 @@ interface DateRangePickerProps {
 
 type Preset = { label: string; range: () => [Date, Date] };
 
-const hoje = () => new Date();
+const hoje = () => agora();
 const PRESETS: Preset[] = [
   { label: 'Hoje', range: () => [hoje(), hoje()] },
   { label: 'Últimos 7 dias', range: () => [subDays(hoje(), 6), hoje()] },

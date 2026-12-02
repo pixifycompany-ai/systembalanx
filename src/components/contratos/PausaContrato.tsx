@@ -8,9 +8,10 @@ import { DatePickerField } from '@/components/shared/DatePickerField';
 import { btn } from '@/components/reskin/estilos';
 import { cn } from '@/lib/utils';
 import { descreverPausa, estadoPausa, pausarContrato, reativarContrato, type ContratoPausavel } from '@/lib/pausaContrato';
+import { hojeISO } from '@/lib/fuso';
 
 export function PausaContrato({ contrato, onChange }: { contrato: ContratoPausavel; onChange: () => void | Promise<void> }) {
-  const hoje = format(new Date(), 'yyyy-MM-dd');
+  const hoje = hojeISO();
   const estado = estadoPausa(contrato, hoje);
   const [editando, setEditando] = useState(false);
   const [desde, setDesde] = useState(contrato.pausado_desde || hoje);

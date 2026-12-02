@@ -10,6 +10,7 @@ import { formatDate } from '@/utils/formatters';
 import { useAgenda, diaDoItem, type AgendaItem } from '@/hooks/useAgenda';
 import { agendaPessoal, listasEscolhidas, statusGoogle, type EventoPessoal } from '@/lib/googleAgenda';
 import { AgendaItemSheet } from './AgendaItemSheet';
+import { hojeISO } from '@/lib/fuso';
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const diaSemana = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
@@ -57,7 +58,7 @@ export function AgendaPainel({ inicio, fim }: { inicio: string; fim: string }) {
   const feitas = tarefas.filter((t) => t.concluida)
     .sort((a, b) => String(b.concluida_em || '').localeCompare(String(a.concluida_em || '')));
   const [verFeitas, setVerFeitas] = useState(false);
-  const hoje = new Date().toLocaleDateString('en-CA');
+  const hoje = hojeISO();
 
   const marcar = async (t: AgendaItem) => {
     try { await alternarConcluida(t); } catch (e) { toast.error('Não salvou', { description: e instanceof Error ? e.message : '' }); }

@@ -6,6 +6,7 @@ import type { DRERow } from '@/hooks/useRelatorios';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { EmptyNote, PillStrip, RelCard } from './ReportKit';
+import { agora } from '@/lib/fuso';
 
 interface DRETableProps {
   rows: DRERow[];
@@ -43,7 +44,7 @@ export function DRETable({
   // Linha final (resultado do período) ganha destaque próprio.
   const isBottomLine = (row: DRERow) => row.type === 'result' && row.label.includes(bottomLineLabel);
   const currentMonthLabel = (() => {
-    const label = format(new Date(), 'MMM yyyy', { locale: ptBR });
+    const label = format(agora(), 'MMM yyyy', { locale: ptBR });
     return label.charAt(0).toUpperCase() + label.slice(1);
   })();
 

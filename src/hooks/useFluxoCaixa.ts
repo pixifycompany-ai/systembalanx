@@ -9,6 +9,7 @@ import { parseISO, startOfDay, isBefore, addMonths } from 'date-fns';
 import type { TransacaoUnificada, TipoTransacao } from '@/types/fluxoCaixa';
 import { anexosDe, limparLixeiraAnexos } from '@/lib/anexosDespesa';
 import { buscarTodas } from '@/lib/buscarTodas';
+import { agora } from '@/lib/fuso';
 
 // Internal types - different from the exported hook types
 interface ReceitaInternal {
@@ -167,7 +168,7 @@ export function useFluxoCaixa(): UseFluxoCaixaReturn {
 
   // Update overdue items
   const updateOverdueReceitas = useCallback(async (items: ReceitaInternal[]) => {
-    const today = startOfDay(new Date());
+    const today = startOfDay(agora());
     const overdueIds = items
       .filter(item => {
         if (item.status !== 'pendente') return false;
@@ -192,7 +193,7 @@ export function useFluxoCaixa(): UseFluxoCaixaReturn {
   }, []);
 
   const updateOverdueDespesas = useCallback(async (items: DespesaInternal[]) => {
-    const today = startOfDay(new Date());
+    const today = startOfDay(agora());
     const overdueIds = items
       .filter(item => {
         if (item.status !== 'pendente') return false;

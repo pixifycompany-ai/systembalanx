@@ -11,6 +11,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { agora, hojeISO } from '@/lib/fuso';
 
 // Helper: apply date mask dd/mm/aaaa
 function applyDateMask(value: string): string {
@@ -118,8 +119,8 @@ export function DatePickerField({
 
 /** Quick date buttons - Hoje / Ontem */
 export function QuickDateButtons({ onSelect }: { onSelect: (date: string) => void }) {
-  const today = format(new Date(), 'yyyy-MM-dd');
-  const yesterday = format(addDays(new Date(), -1), 'yyyy-MM-dd');
+  const today = hojeISO();
+  const yesterday = format(addDays(agora(), -1), 'yyyy-MM-dd');
   return (
     <div className="flex gap-2">
       <Button type="button" variant="outline" size="sm" onClick={() => onSelect(today)} className="text-xs h-6 px-2">

@@ -11,6 +11,7 @@ import { LancamentosDoDia } from '@/components/calendario/DayDetailDialog';
 import { SkeletonChart } from '@/components/shared/LoadingSpinner';
 import { formatCurrency } from '@/utils/formatters';
 import { cn } from '@/lib/utils';
+import { agora } from '@/lib/fuso';
 
 const FILTROS: { value: CalFiltro | 'tudo'; label: string }[] = [
   { value: 'tudo', label: 'Tudo' },
@@ -33,9 +34,9 @@ export default function Calendario() {
     const stored = localStorage.getItem(STORAGE_KEY);
     return stored === 'semana' || stored === 'hoje' || stored === 'mes' ? stored : 'mes';
   });
-  const [refDate, setRefDate] = useState<Date>(new Date());
+  const [refDate, setRefDate] = useState<Date>(agora());
   const [filtros, setFiltros] = useState<Set<CalFiltro>>(new Set());
-  const hoje = iso(new Date());
+  const hoje = iso(agora());
   const [sel, setSel] = useState<string>(hoje);
 
   useEffect(() => { localStorage.setItem(STORAGE_KEY, modo); }, [modo]);
@@ -91,7 +92,7 @@ export default function Calendario() {
     else if (modo === 'semana') setRefDate((d) => addWeeks(d, 1));
     else setRefDate((d) => addDays(d, 1));
   };
-  const trocarModo = (m: CalendarioModo) => { setModo(m); setRefDate(new Date()); };
+  const trocarModo = (m: CalendarioModo) => { setModo(m); setRefDate(agora()); };
 
   const rotuloPeriodo = modo === 'mes'
     ? format(refDate, 'MMMM yyyy', { locale: ptBR })

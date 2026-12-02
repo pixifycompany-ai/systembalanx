@@ -13,6 +13,7 @@ import type { AccountBalance } from '@/components/dashboard/ConsolidatedBalanceC
 import type { CreditCardData } from '@/components/dashboard/CreditCardsWidget';
 import { getFaturaAtual } from '@/utils/faturaCalculator';
 import { buscarTodas } from '@/lib/buscarTodas';
+import { agora } from '@/lib/fuso';
 
 export type EmpresaFonte = 'PIXIFY' | 'REVVUE' | 'CLARIO' | 'TABELIO';
 
@@ -52,7 +53,7 @@ interface DashboardResult {
  * alertas e próximos 7 dias continuam olhando para hoje.
  */
 async function fetchDashboardData(mesRef?: string): Promise<Omit<DashboardResult, 'isLoading' | 'error'>> {
-  const today = startOfDay(new Date());
+  const today = startOfDay(agora());
   const ehMesAtual = !mesRef || mesRef === format(today, 'yyyy-MM');
   // Base dos cálculos do mês: hoje (mês atual) ou o 1º dia do mês escolhido.
   const baseMes = ehMesAtual ? today : parseISO(`${mesRef}-01`);
@@ -747,7 +748,7 @@ async function fetchDashboardData(mesRef?: string): Promise<Omit<DashboardResult
 
 /** @param mesRef "yyyy-MM" (opcional). Sem ele: mês atual — mesmo resultado de sempre. */
 export function useDashboard(mesRef?: string): DashboardResult {
-  const mesAtual = format(new Date(), 'yyyy-MM');
+  const mesAtual = format(agora(), 'yyyy-MM');
   const ref = mesRef && mesRef !== mesAtual ? mesRef : undefined;
   const { data, isLoading, error } = useQuery({
     queryKey: ref ? ['dashboard', ref] : ['dashboard'],

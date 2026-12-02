@@ -21,6 +21,7 @@ import { useAdvancedReports } from '@/hooks/useAdvancedReports';
 import { getDataFimEfetiva, getValorMensalEquivalente, isContratoAtivoHoje } from '@/utils/contractUtils';
 import { formatCurrency } from '@/utils/formatters';
 import { cn } from '@/lib/utils';
+import { agora } from '@/lib/fuso';
 
 const pct = (v: number, d = 1) => `${v.toFixed(d).replace('.', ',')}%`;
 const kFmt = (v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 1).replace('.', ',')}k` : `${Math.round(v)}`);
@@ -84,7 +85,7 @@ export default function Visao() {
   } = useDashboard();
   const { contratos } = useContratos();
   // Ranking de clientes com participação: mesma janela do "Top clientes" (12 meses, competência).
-  const [ini12, fim12] = useMemo(() => { const h = new Date(); return [startOfMonth(subMonths(h, 11)), endOfMonth(h)]; }, []);
+  const [ini12, fim12] = useMemo(() => { const h = agora(); return [startOfMonth(subMonths(h, 11)), endOfMonth(h)]; }, []);
   const { reports } = useAdvancedReports('custom', ini12, fim12);
   const [mrrModo, setMrrModo] = useState<'hist' | 'proj'>('hist');
   const [secao, setSecao] = useState<string>('resumo');
@@ -100,7 +101,7 @@ export default function Visao() {
     return () => obs.disconnect();
   }, [isLoading]);
 
-  const hoje = useMemo(() => new Date(), []);
+  const hoje = useMemo(() => agora(), []);
   const contratosStats = useMemo(() => {
     const mIni = startOfMonth(hoje); const mFim = endOfMonth(hoje);
     const noMes = (iso?: string | null) => !!iso && isWithinInterval(parseISO(iso), { start: mIni, end: mFim });

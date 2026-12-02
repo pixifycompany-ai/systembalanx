@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import type { ContaDB } from '@/hooks/useContas';
 import type { FaturaDB, FaturaPagamentoDB } from '@/hooks/useFaturas';
 import { digitarMoeda, mostrarMoeda, valorNumero } from '@/lib/moeda';
+import { agora, hojeISO } from '@/lib/fuso';
 
 interface FaturaDetailDialogProps {
   open: boolean;
@@ -50,7 +51,7 @@ interface LancamentoLite {
   categoria?: { nome: string; cor: string } | null;
 }
 
-const isoToday = () => new Date().toISOString().slice(0, 10);
+const isoToday = () => hojeISO();
 const SEM_CAT = '__sem__';
 const COR_SEM = '#94A3B8';
 
@@ -85,7 +86,7 @@ export function FaturaDetailDialog({
   // renderização → abre direto na atual, sem flash na última parcela.
   const targetIdx = useMemo(() => {
     if (cartaoFaturas.length === 0) return 0;
-    const nowYM = new Date().toISOString().slice(0, 7); // YYYY-MM
+    const nowYM = hojeISO().slice(0, 7); // YYYY-MM
     const t = cartaoFaturas.findIndex((f) => (f.competencia || '').slice(0, 7) <= nowYM);
     return t < 0 ? cartaoFaturas.length - 1 : t;
   }, [cartaoFaturas]);
@@ -402,7 +403,7 @@ export function FaturaDetailDialog({
   const restante = Math.max(total - pago, 0);
   const pct = total > 0 ? Math.min(100, Math.max(0, (pago / total) * 100)) : 0;
   const pagsFatura = pagamentos.filter(p => p.fatura_id === fatura.id);
-  const hoje = new Date();
+  const hoje = agora();
   const diasFecha = differenceInCalendarDays(parseISO(fatura.data_fechamento), hoje);
   const diasVence = differenceInCalendarDays(parseISO(fatura.data_vencimento), hoje);
   const paga = fatura.status === 'paga' || restante <= 0.009;

@@ -1,4 +1,5 @@
 import { parseISO, differenceInMonths, startOfMonth, endOfMonth, startOfDay, format } from 'date-fns';
+import { agora } from '@/lib/fuso';
 
 export interface ContratoBase {
   id: string;
@@ -30,7 +31,7 @@ export function getDataFimEfetiva(contrato: ContratoBase): Date | null {
   if (contrato.data_fim) return parseISO(contrato.data_fim);
   // If contract is not active but has no end date, treat as ended today
   if (contrato.status === 'cancelado' || contrato.status === 'encerrado') {
-    return new Date();
+    return agora();
   }
   return null;
 }
@@ -65,7 +66,7 @@ export function pausaCobre(contrato: Pick<ContratoBase, 'pausado_desde' | 'pausa
 export function isContratoAtivoHoje(contrato: ContratoBase): boolean {
   if (contrato.status !== 'ativo') return false;
   // Compara por dia: o contrato vale até o fim do último dia (data_fim às 00:00).
-  const today = startOfDay(new Date());
+  const today = startOfDay(agora());
   const inicio = parseISO(contrato.data_inicio);
   const fimEfetivo = getDataFimEfetiva(contrato);
   if (pausaCobre(contrato, today, today)) return false;
@@ -128,7 +129,7 @@ export function getValorMensalNaData(
  * Calculates the relationship duration in months for a contract (minimum 1).
  */
 export function getMesesRelacionamento(contrato: ContratoBase, referencia?: Date): number {
-  const ref = referencia || new Date();
+  const ref = referencia || agora();
   const inicio = parseISO(contrato.data_inicio);
   const fimEfetivo = getDataFimEfetiva(contrato);
   const dataFinal = fimEfetivo && fimEfetivo < ref ? fimEfetivo : ref;
@@ -143,7 +144,7 @@ export function calcularLTVContrato(
   aditivos: AditivoBase[],
   referencia?: Date
 ): number {
-  const ref = referencia || new Date();
+  const ref = referencia || agora();
   const valorMensal = getValorMensalNaData(contrato, aditivos, ref);
   const meses = getMesesRelacionamento(contrato, ref);
   return valorMensal * meses;

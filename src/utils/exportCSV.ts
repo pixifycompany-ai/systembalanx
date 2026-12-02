@@ -1,3 +1,4 @@
+import { agora } from '@/lib/fuso';
 /**
  * Export data to CSV file and trigger download
  */
@@ -42,7 +43,7 @@ export function exportToCSV<T extends object>(
   const url = URL.createObjectURL(blob);
   
   link.setAttribute('href', url);
-  link.setAttribute('download', `${filename}_${formatDateForFilename(new Date())}.csv`);
+  link.setAttribute('download', `${filename}_${formatDateForFilename(agora())}.csv`);
   link.style.visibility = 'hidden';
   
   document.body.appendChild(link);

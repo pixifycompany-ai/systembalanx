@@ -1,8 +1,9 @@
 // Regras de exibição de um lançamento do fluxo (status claro, série, fatura).
 import { format, parseISO, differenceInCalendarDays } from 'date-fns';
 import type { TransacaoUnificada } from '@/types/fluxoCaixa';
+import { agora, hojeISO } from '@/lib/fuso';
 
-export const hojeISO = () => format(new Date(), 'yyyy-MM-dd');
+export { hojeISO };
 
 export type BaseData = 'caixa' | 'vencimento' | 'competencia' | 'efetivacao';
 
@@ -44,7 +45,7 @@ export function statusInfo(t: TransacaoUnificada): { txt: string; cls: string; t
   if (t.status === 'recebido' || t.status === 'pago') {
     return { txt: t.status === 'recebido' ? 'Recebido' : 'Pago', cls: 'bg-success-bg text-success-fg', tom: 'ok' };
   }
-  const dias = differenceInCalendarDays(parseISO(t.data_vencimento), new Date());
+  const dias = differenceInCalendarDays(parseISO(t.data_vencimento), agora());
   if (t.status === 'atrasado' || dias < 0) {
     return { txt: `Atrasado ${Math.max(1, -dias)}d`, cls: 'bg-danger-bg text-danger-fg', tom: 'atraso' };
   }

@@ -47,6 +47,7 @@ import { CabecalhoDiaFixo } from '@/components/fluxocaixa/CabecalhoDiaFixo';
 import { Chips, ContasPick, ExcluirSheet, QuickDatas, ResumoLateral, Stepper, ValorInput } from '@/components/fluxocaixa/formPecas';
 import { Bloco, Campo, MenuAcoes, ModalFooter, ModalHeader, ModalShell, PageHeader, Secao, Segmented } from '@/components/reskin/kit';
 import { btn, modalCls } from '@/components/reskin/estilos';
+import { agora, hojeISO } from '@/lib/fuso';
 
 // Sorting types
 const SEM_CATEGORIA = '__sem_categoria__';
@@ -127,7 +128,7 @@ export default function FluxoCaixa() {
   const initialSearch = searchParams.get('search') || '';
   // Preset "próximos vencimentos" (vindo do dashboard): venc=prox7 | hoje
   const vencParam = searchParams.get('venc');
-  const _hojeRange = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+  const _hojeRange = (() => { const d = agora(); d.setHours(0, 0, 0, 0); return d; })();
   // ?de=yyyy-MM-dd&ate=yyyy-MM-dd: período vindo dos relatórios.
   const deParam = searchParams.get('de');
   const ateParam = searchParams.get('ate');
@@ -150,7 +151,7 @@ export default function FluxoCaixa() {
   });
 
   // Filters - default to current month
-  const currentMonth = format(new Date(), 'yyyy-MM');
+  const currentMonth = format(agora(), 'yyyy-MM');
   const [tipoFilter, setTipoFilter] = useState<TipoTransacao>(initialTipo);
   // Situação com seleção múltipla (vazio = todas). Vem do link (?status=pendente,atrasado|recebido,pago).
   const [statusFilter, setStatusFilter] = useState<SituacaoLanc[]>(() => {
@@ -214,7 +215,7 @@ export default function FluxoCaixa() {
     conta_destino_id: '',
     valor: 0,
     descricao: '',
-    data_transferencia: format(new Date(), 'yyyy-MM-dd'),
+    data_transferencia: hojeISO(),
   });
 
   // Receipt states
@@ -247,8 +248,8 @@ export default function FluxoCaixa() {
     cliente_id: undefined,
     categoria_id: undefined,
     conta_id: undefined,
-    data_competencia: format(new Date(), 'yyyy-MM-dd'),
-    data_vencimento: format(new Date(), 'yyyy-MM-dd'),
+    data_competencia: hojeISO(),
+    data_vencimento: hojeISO(),
     data_recebimento: undefined,
     status: 'pendente',
     forma_pagamento: undefined,
@@ -261,8 +262,8 @@ export default function FluxoCaixa() {
     fornecedor: undefined,
     categoria_id: undefined,
     conta_id: undefined,
-    data_competencia: format(new Date(), 'yyyy-MM-dd'),
-    data_vencimento: format(new Date(), 'yyyy-MM-dd'),
+    data_competencia: hojeISO(),
+    data_vencimento: hojeISO(),
     data_pagamento: undefined,
     status: 'pendente',
     tipo: 'variavel',
@@ -451,7 +452,7 @@ export default function FluxoCaixa() {
         conta_destino_id: '',
         valor: 0,
         descricao: '',
-        data_transferencia: format(new Date(), 'yyyy-MM-dd'),
+        data_transferencia: hojeISO(),
       });
       refetchContas();
       refetchTransferencias();
@@ -470,8 +471,8 @@ export default function FluxoCaixa() {
       cliente_id: undefined,
       categoria_id: undefined,
       conta_id: undefined,
-      data_competencia: format(new Date(), 'yyyy-MM-dd'),
-      data_vencimento: format(new Date(), 'yyyy-MM-dd'),
+      data_competencia: hojeISO(),
+      data_vencimento: hojeISO(),
       data_recebimento: undefined,
       status: 'pendente',
       forma_pagamento: undefined,
@@ -518,8 +519,8 @@ export default function FluxoCaixa() {
       fornecedor: undefined,
       categoria_id: undefined,
       conta_id: undefined,
-      data_competencia: format(new Date(), 'yyyy-MM-dd'),
-      data_vencimento: format(new Date(), 'yyyy-MM-dd'),
+      data_competencia: hojeISO(),
+      data_vencimento: hojeISO(),
       data_pagamento: undefined,
       status: 'pendente',
       tipo: 'variavel',
@@ -862,9 +863,9 @@ export default function FluxoCaixa() {
     if (t.tabela_origem === 'transferencia') return; // não há "dar baixa" em transferências
     if (ehFaturaCartao(t)) { await abrirPagarFatura(t.id); return; }
     if (t.tipo === 'entrada') {
-      await updateReceita(t.id, { status: 'recebido', data_recebimento: format(new Date(), 'yyyy-MM-dd') });
+      await updateReceita(t.id, { status: 'recebido', data_recebimento: hojeISO() });
     } else {
-      await updateDespesa(t.id, { status: 'pago', data_pagamento: format(new Date(), 'yyyy-MM-dd') });
+      await updateDespesa(t.id, { status: 'pago', data_pagamento: hojeISO() });
     }
     // Re-busca lançamentos + contas pra lista refletir o estado real (com joins de categoria/conta)
     await Promise.all([refetchFluxo(), refetchContas()]);
@@ -1241,7 +1242,7 @@ export default function FluxoCaixa() {
                   const hoje = isToday(parseISO(data));
                   const saldoDia = isSingleAccount ? (closingByDate.get(data) ?? 0) : e - sai;
                   const d = parseISO(data);
-                  const rotulo = format(d, d.getFullYear() === new Date().getFullYear() ? "EEEE, dd 'de' MMMM" : "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR });
+                  const rotulo = format(d, d.getFullYear() === agora().getFullYear() ? "EEEE, dd 'de' MMMM" : "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR });
                   return (
                     <div key={`${data}-${gi}`}>
                       <div data-dia-header className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border px-5 py-2', hoje ? 'bg-primary/[0.06]' : 'bg-surface-2/70')}>
