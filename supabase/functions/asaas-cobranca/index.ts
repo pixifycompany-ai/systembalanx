@@ -703,7 +703,7 @@ serve(async (req) => {
       // Parcelas futuras do contrato ainda sem fatura (ex.: "(5/12)", "(6/12)") seguem o novo valor.
       await admin.from("receitas").update({ valor })
         .eq("user_id", user.id).eq("contrato_id", contrato_id).eq("status", "pendente")
-        .is("origem_receita_id", null).gte("data_vencimento", new Date().toISOString().slice(0, 10));
+        .is("origem_receita_id", null).gte("data_vencimento", new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }));
       return json({ ok: true, updated: true });
     }
 
@@ -937,7 +937,9 @@ serve(async (req) => {
       if (!cob) return json({ error: "Cobrança não encontrada." }, 404);
       if (cob.status === "pago") return json({ ok: true, jaPago: true });
       if (!cob.asaas_payment_id) return json({ error: "Cobrança sem pagamento no Asaas." }, 400);
-      const dia = data_pagamento || new Date().toISOString().split("T")[0];
+      // "Hoje" no horário de Brasília (o Asaas valida a data contra Brasília): em UTC, depois das 21h já é "amanhã" e dá erro de data.
+      const hojeSP = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+      const dia = data_pagamento || hojeSP;
       // Grupo: a fatura é uma só → recebe o total e baixa todas as linhas/receitas.
       const linhas = await linhasDaFatura(admin, cob);
       const total = Math.round(linhas.reduce((s, l) => s + (Number(l.valor) || 0), 0) * 100) / 100;
